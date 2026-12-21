@@ -14,7 +14,7 @@
 // Ingen annan fil läser rådata. Allt innanför gränsen litar på typerna,
 // och behöver därför inte kontrollera något en gång till.
 
-import type { CalendarEvent, ParsedList } from "./types";
+import type { CalendarEvent, PriceStatus, ParsedList } from "./types";
 
 // ---------- Exemplet ----------
 //
@@ -60,7 +60,15 @@ function parseItem(raw: unknown): CalendarEvent | null {
   if (!("start" in raw) || typeof raw.start !== "string") return null;
   if (!("end" in raw) || (typeof raw.end !== "string" && raw.end !== null)) return null;
   if (!("place" in raw) || typeof raw.place !== "string") return null;
+  if (!("price" in raw) || typeof raw.price !== "number") return null;
+  if (!("soldOut" in raw) || typeof raw.soldOut !== "boolean") return null;
 
   // Bara det appen använder följer med in. Resten av datan stannar utanför.
-  return { id: raw.id, title: raw.title, category: raw.category, start: raw.start, end: raw.end, place: raw.place };
+  return { id: raw.id, title: raw.title, category: raw.category, start: raw.start, end: raw.end, place: raw.place, price: toPriceStatus(raw.price, raw.soldOut) };
+}
+
+function toPriceStatus(price: number, soldOut: boolean): PriceStatus {
+  if (soldOut) return { kind: "soldOut" };
+  if (price === 0) return { kind: "free" };
+  return { kind: "paid", amount: price };
 }

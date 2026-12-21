@@ -31,7 +31,13 @@ export type CalendarEvent = {
   start: string;
   end: string | null;
   place: string;
+  price: PriceStatus;
 };
+
+export type PriceStatus = 
+ | { kind: "paid"; amount: number }
+ | { kind: "soldOut" }
+ | { kind: "free"};
 
 // Det gränsen lämnar tillbaka: raderna som gick att använda, och hur många som inte gick.
 export type ParsedList = {
