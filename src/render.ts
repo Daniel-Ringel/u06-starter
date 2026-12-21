@@ -3,7 +3,7 @@
 // Filen tar emot ListItem, inte unknown. Den behöver inte fråga om titeln finns,
 // för gränsen har redan lovat det.
 
-import type { CalendarEvent } from "./types";
+import type { CalendarEvent, PriceStatus } from "./types";
 
 // ---------- Exemplet ----------
 
@@ -21,7 +21,11 @@ function itemToElement(item: CalendarEvent, index: number): HTMLLIElement {
   // textContent, inte innerHTML: texten kommer utifrån och ska aldrig tolkas som HTML.
   title.textContent = item.title;
 
-  body.append(title);
+  const price = document.createElement("p");
+  price.className = "event__price";
+  price.textContent = priceLabel(item.price);
+
+  body.append(title, price);
   li.append(body);
   return li;
 }
@@ -36,4 +40,22 @@ export function renderList(listEl: HTMLElement, items: CalendarEvent[]): void {
   }
 
   listEl.replaceChildren(...items.map(itemToElement));
+}
+
+const assertNever = (value: never): never => {
+  throw new Error(`Unexpected: ${JSON.stringify(value)}`);
+};
+
+
+export const priceLabel = (price: PriceStatus): string => {
+  switch (price.kind) {
+    case "paid": 
+      return `${price.amount} kr`
+    case "soldOut":
+      return `Fullbokat`;
+    case "free":
+      return `Gratis`;
+    default:
+      return assertNever(price);
+  }
 }
