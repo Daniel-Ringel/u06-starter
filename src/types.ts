@@ -24,13 +24,17 @@
 // och byt sedan ut exemplet mot dina egna typer.
 
 // En rad i listan.
-export type ListItem = {
+export type CalendarEvent = {
   id: number;
   title: string;
+  category: string;
+  start: string;
+  end: string | null;
+  place: string;
 };
 
 // Det gränsen lämnar tillbaka: raderna som gick att använda, och hur många som inte gick.
 export type ParsedList = {
-  items: ListItem[];
+  items: CalendarEvent[];
   skipped: number;
 };

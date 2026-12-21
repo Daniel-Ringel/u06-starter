@@ -3,11 +3,11 @@
 // Filen tar emot ListItem, inte unknown. Den behöver inte fråga om titeln finns,
 // för gränsen har redan lovat det.
 
-import type { ListItem } from "./types";
+import type { CalendarEvent } from "./types";
 
 // ---------- Exemplet ----------
 
-function itemToElement(item: ListItem, index: number): HTMLLIElement {
+function itemToElement(item: CalendarEvent, index: number): HTMLLIElement {
   const li = document.createElement("li");
   li.className = "event";
   // --i är radens plats i listan. style.css använder den för att låta raderna glida in en i taget.
@@ -26,7 +26,7 @@ function itemToElement(item: ListItem, index: number): HTMLLIElement {
   return li;
 }
 
-export function renderList(listEl: HTMLElement, items: ListItem[]): void {
+export function renderList(listEl: HTMLElement, items: CalendarEvent[]): void {
   if (items.length === 0) {
     const empty = document.createElement("li");
     empty.className = "events__empty";

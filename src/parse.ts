@@ -14,7 +14,7 @@
 // Ingen annan fil läser rådata. Allt innanför gränsen litar på typerna,
 // och behöver därför inte kontrollera något en gång till.
 
-import type { ListItem, ParsedList } from "./types";
+import type { CalendarEvent, ParsedList } from "./types";
 
 // ---------- Exemplet ----------
 //
@@ -36,7 +36,7 @@ export function parseList(data: unknown): ParsedList {
   // Array.isArray säger bara att det är en lista, inte vad som ligger i den.
   const rawItems: unknown[] = data.events;
 
-  const items: ListItem[] = [];
+  const items: CalendarEvent[] = [];
   let skipped = 0;
 
   for (const raw of rawItems) {
@@ -52,11 +52,15 @@ export function parseList(data: unknown): ParsedList {
 }
 
 // Kontrollerar en rad och översätter den. Lämnar tillbaka null om raden inte går att använda.
-function parseItem(raw: unknown): ListItem | null {
+function parseItem(raw: unknown): CalendarEvent | null {
   if (typeof raw !== "object" || raw === null) return null;
   if (!("id" in raw) || typeof raw.id !== "number") return null;
   if (!("title" in raw) || typeof raw.title !== "string") return null;
+  if (!("category" in raw) || typeof raw.category !== "string") return null;
+  if (!("start" in raw) || typeof raw.start !== "string") return null;
+  if (!("end" in raw) || (typeof raw.end !== "string" && raw.end !== null)) return null;
+  if (!("place" in raw) || typeof raw.place !== "string") return null;
 
   // Bara det appen använder följer med in. Resten av datan stannar utanför.
-  return { id: raw.id, title: raw.title };
+  return { id: raw.id, title: raw.title, category: raw.category, start: raw.start, end: raw.end, place: raw.place };
 }

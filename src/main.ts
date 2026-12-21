@@ -1,7 +1,7 @@
 import { fetchJson, urlFor } from "./api";
 import { parseList } from "./parse";
 import { renderList } from "./render";
-import type { ListItem } from "./types";
+import type { CalendarEvent } from "./types";
 import "./style.css";
 
 // Vilken data som laddas: ?source=events (standard) | trasig | sl | broken
@@ -36,7 +36,7 @@ const el = {
 
 // state innehåller bara appens egna typer, aldrig unknown.
 // Exemplet vet väldigt lite. Vilka lägen kan din app vara i, och vad vet den i varje läge?
-const state: { items: ListItem[]; skipped: number } = {
+const state: { items: CalendarEvent[]; skipped: number } = {
   items: [],
   skipped: 0,
 };
