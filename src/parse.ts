@@ -58,6 +58,7 @@ function parseItem(raw: unknown): CalendarEvent | null {
   if (!("title" in raw) || typeof raw.title !== "string") return null;
   if (!("category" in raw) || typeof raw.category !== "string") return null;
   if (!("start" in raw) || typeof raw.start !== "string") return null;
+  if (Number.isNaN(new Date(raw.start).getTime())) return null;
   if (!("end" in raw) || (typeof raw.end !== "string" && raw.end !== null)) return null;
   if (!("place" in raw) || typeof raw.place !== "string") return null;
   if (!("price" in raw) || typeof raw.price !== "number") return null;
