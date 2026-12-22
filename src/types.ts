@@ -44,3 +44,5 @@ export type ParsedList = {
   items: CalendarEvent[];
   skipped: number;
 };
+
+export type SavedEvent = CalendarEvent & { saved: boolean };

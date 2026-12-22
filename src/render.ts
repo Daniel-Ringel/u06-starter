@@ -3,11 +3,11 @@
 // Filen tar emot ListItem, inte unknown. Den behöver inte fråga om titeln finns,
 // för gränsen har redan lovat det.
 
-import type { CalendarEvent, PriceStatus } from "./types";
+import type { CalendarEvent, PriceStatus, SavedEvent } from "./types";
 
 // ---------- Exemplet ----------
 
-function itemToElement(item: Readonly<CalendarEvent>, index: number, isSaved: boolean): HTMLLIElement {
+function itemToElement(item: Readonly<SavedEvent>, index: number): HTMLLIElement {
   const li = document.createElement("li");
   li.className = "event";
   li.dataset.category = item.category;
@@ -29,7 +29,7 @@ function itemToElement(item: Readonly<CalendarEvent>, index: number, isSaved: bo
 
   const saveButton = document.createElement("button");
   saveButton.className = "event__save";
-  saveButton.textContent = isSaved ? "Sparad" : "Spara";
+  saveButton.textContent = item.saved ? "Sparad" : "Spara";
   saveButton.dataset.id = String(item.id);
 
   const date = document.createElement("div");
@@ -80,7 +80,7 @@ export function renderList(
 
   listEl.replaceChildren(
     ...items.map((item, index) =>
-      itemToElement(item, index, savedIds.includes(item.id)),
+      itemToElement({ ...item, saved: savedIds.includes(item.id) }, index),
     ),
   );
 }
