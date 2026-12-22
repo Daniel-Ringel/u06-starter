@@ -46,7 +46,7 @@ const state: { items: CalendarEvent[]; skipped: number, savedIds: number[] } = {
 
 // Ritar det som finns i state just nu.
 function render(): void {
-  renderList(el.list, state.items);
+  renderList(el.list, state.items, state.savedIds);
 
   const skipped = state.skipped > 0 ? ` ${state.skipped} gick inte att använda.` : "";
   el.status.textContent = `Visar ${state.items.length} rader.${skipped}`;
@@ -106,10 +106,11 @@ el.list.addEventListener("click", (event) => {
   if (state.savedIds.includes(id)) {
     state.savedIds = state.savedIds.filter((savedId) => savedId !== id);
     localStorage.setItem("savedIds", JSON.stringify(state.savedIds));
-    console.log(state.savedIds);
+    target.textContent = "Spara";
     return;
   }
   state.savedIds.push(id);
+  target.textContent = "Sparad";
   localStorage.setItem("savedIds", JSON.stringify(state.savedIds));
   console.log(state.savedIds);
 });

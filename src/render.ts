@@ -7,7 +7,7 @@ import type { CalendarEvent, PriceStatus } from "./types";
 
 // ---------- Exemplet ----------
 
-function itemToElement(item: CalendarEvent, index: number): HTMLLIElement {
+function itemToElement(item: CalendarEvent, index: number, isSaved: boolean): HTMLLIElement {
   const li = document.createElement("li");
   li.className = "event";
   li.dataset.category = item.category;
@@ -29,7 +29,7 @@ function itemToElement(item: CalendarEvent, index: number): HTMLLIElement {
 
   const saveButton = document.createElement("button");
   saveButton.className = "event__save";
-  saveButton.textContent = `Spara`
+  saveButton.textContent = isSaved ? "Sparad" : "Spara";
   saveButton.dataset.id = String(item.id);
 
   const date = document.createElement("div");
@@ -37,7 +37,11 @@ function itemToElement(item: CalendarEvent, index: number): HTMLLIElement {
 
   const day = document.createElement("span");
   day.className = "event__day";
-  day.textContent = new Date(item.start).toLocaleDateString("sv-SE", { weekday: "short", day: "numeric", month: "short" });
+  day.textContent = new Date(item.start).toLocaleDateString("sv-SE", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
 
   const time = document.createElement("span");
   time.className = "event__time";
@@ -61,7 +65,11 @@ function itemToElement(item: CalendarEvent, index: number): HTMLLIElement {
   return li;
 }
 
-export function renderList(listEl: HTMLElement, items: CalendarEvent[]): void {
+export function renderList(
+  listEl: HTMLElement,
+  items: CalendarEvent[],
+  savedIds: number[],
+): void {
   if (items.length === 0) {
     const empty = document.createElement("li");
     empty.className = "events__empty";
@@ -70,18 +78,21 @@ export function renderList(listEl: HTMLElement, items: CalendarEvent[]): void {
     return;
   }
 
-  listEl.replaceChildren(...items.map(itemToElement));
+  listEl.replaceChildren(
+    ...items.map((item, index) =>
+      itemToElement(item, index, savedIds.includes(item.id)),
+    ),
+  );
 }
 
 const assertNever = (value: never): never => {
   throw new Error(`Unexpected: ${JSON.stringify(value)}`);
 };
 
-
 export const priceLabel = (price: PriceStatus): string => {
   switch (price.kind) {
-    case "paid": 
-      return `${price.amount} kr`
+    case "paid":
+      return `${price.amount} kr`;
     case "soldOut":
       return `Fullbokat`;
     case "free":
@@ -89,5 +100,4 @@ export const priceLabel = (price: PriceStatus): string => {
     default:
       return assertNever(price);
   }
-}
-
+};
