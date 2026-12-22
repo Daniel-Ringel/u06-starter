@@ -102,6 +102,9 @@ el.loadButton.addEventListener("click", () => void load());
 el.list.addEventListener("click", (event) => { 
   const target = event.target;
   if (!(target instanceof HTMLButtonElement)) return;
-  state.savedIds.push(Number(target.dataset.id));
+  const id = Number(target.dataset.id);
+  if (state.savedIds.includes(id)) return;
+  state.savedIds.push(id);
+  localStorage.setItem("savedIds", JSON.stringify(state.savedIds));
   console.log(state.savedIds);
 });
