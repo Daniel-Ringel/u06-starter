@@ -76,3 +76,15 @@ function toPriceStatus(price: number, soldOut: boolean): PriceStatus {
 export function isNumberArray(value: unknown): value is number[] {
   return Array.isArray(value) && value.every((item) => typeof item === "number"); 
 }
+
+export function readStored<T>(key: string, guard: (value: unknown) => value is T, fallback: T): T {
+  const text = localStorage.getItem(key);
+  if (text === null) return fallback;
+  try {
+    const parsed: unknown = JSON.parse(text);
+    if (guard(parsed)) return parsed;
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}

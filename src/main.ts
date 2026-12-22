@@ -1,5 +1,5 @@
 import { fetchJson, urlFor } from "./api";
-import { parseList } from "./parse";
+import { parseList, readStored, isNumberArray } from "./parse";
 import { renderList } from "./render";
 import type { CalendarEvent } from "./types";
 import "./style.css";
@@ -39,7 +39,7 @@ const el = {
 const state: { items: CalendarEvent[]; skipped: number, savedIds: number[] } = {
   items: [],
   skipped: 0,
-  savedIds: [],
+  savedIds: readStored("savedIds", isNumberArray, []),
 };
 
 // ---------- 3. Actions – de enda funktionerna som ändrar något ----------
