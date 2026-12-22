@@ -21,7 +21,8 @@ function find(selector: string): HTMLElement {
 
 function findButton(selector: string): HTMLButtonElement {
   const found = document.querySelector(selector);
-  if (!(found instanceof HTMLButtonElement)) throw new Error(`${selector} är inte en knapp`);
+  if (!(found instanceof HTMLButtonElement))
+    throw new Error(`${selector} är inte en knapp`);
   return found;
 }
 
@@ -37,7 +38,7 @@ const el = {
 
 // state innehåller bara appens egna typer, aldrig unknown.
 // Exemplet vet väldigt lite. Vilka lägen kan din app vara i, och vad vet den i varje läge?
-const state: { items: CalendarEvent[]; skipped: number, savedIds: number[] } = {
+const state: { items: CalendarEvent[]; skipped: number; savedIds: number[] } = {
   items: [],
   skipped: 0,
   savedIds: readStored("savedIds", isNumberArray, []),
@@ -47,13 +48,18 @@ const state: { items: CalendarEvent[]; skipped: number, savedIds: number[] } = {
 
 // Ritar det som finns i state just nu.
 function render(): void {
-  const weekItems = state.items.filter((item) => state.savedIds.includes(item.id));
-  const otherItems = state.items.filter((item) => !state.savedIds.includes(item.id));
+  const weekItems = state.items
+    .filter((item) => state.savedIds.includes(item.id))
+    .sort((a, b) => a.start.localeCompare(b.start));
+  const otherItems = state.items.filter(
+    (item) => !state.savedIds.includes(item.id),
+  );
 
   renderList(el.week, weekItems, state.savedIds);
   renderList(el.list, otherItems, state.savedIds);
 
-  const skipped = state.skipped > 0 ? ` ${state.skipped} gick inte att använda.` : "";
+  const skipped =
+    state.skipped > 0 ? ` ${state.skipped} gick inte att använda.` : "";
   el.status.textContent = `Visar ${state.items.length} rader.${skipped}`;
 }
 
@@ -119,9 +125,7 @@ function handleSaveClick(event: MouseEvent): void {
   state.savedIds.push(id);
   localStorage.setItem("savedIds", JSON.stringify(state.savedIds));
   render();
-};
+}
 
-
-
-el.list.addEventListener("click", handleSaveClick)
+el.list.addEventListener("click", handleSaveClick);
 el.week.addEventListener("click", handleSaveClick);
