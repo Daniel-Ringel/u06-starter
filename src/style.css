@@ -253,6 +253,8 @@ body {
   font-weight: 700;
 }
 
+.event__day::first-letter { text-transform: uppercase;}
+
 .event__time {
   color: var(--muted);
   font-variant-numeric: tabular-nums;

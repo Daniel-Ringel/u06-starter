@@ -10,6 +10,8 @@ import type { CalendarEvent, PriceStatus } from "./types";
 function itemToElement(item: CalendarEvent, index: number): HTMLLIElement {
   const li = document.createElement("li");
   li.className = "event";
+  li.dataset.category = item.category;
+  li.dataset.soldOut = String(item.price.kind === "soldOut");
   // --i är radens plats i listan. style.css använder den för att låta raderna glida in en i taget.
   li.style.setProperty("--i", String(index));
 
@@ -21,12 +23,36 @@ function itemToElement(item: CalendarEvent, index: number): HTMLLIElement {
   // textContent, inte innerHTML: texten kommer utifrån och ska aldrig tolkas som HTML.
   title.textContent = item.title;
 
-  const price = document.createElement("p");
+  const price = document.createElement("span");
   price.className = "event__price";
   price.textContent = priceLabel(item.price);
 
-  body.append(title, price);
-  li.append(body);
+  const date = document.createElement("div");
+  date.className = "event__date";
+
+  const day = document.createElement("span");
+  day.className = "event__day";
+  day.textContent = new Date(item.start).toLocaleDateString("sv-SE", { weekday: "short", day: "numeric", month: "short" });
+
+  const time = document.createElement("span");
+  time.className = "event__time";
+  time.textContent = item.start.slice(11);
+
+  const place = document.createElement("p");
+  place.className = "event__place";
+  place.textContent = item.place;
+
+  const meta = document.createElement("div");
+  meta.className = "event__meta";
+
+  const category = document.createElement("span");
+  category.className = "event__category";
+  category.textContent = item.category;
+
+  meta.append(category, price);
+  body.append(title, place);
+  date.append(day, time);
+  li.append(date, body, meta);
   return li;
 }
 
@@ -59,3 +85,4 @@ export const priceLabel = (price: PriceStatus): string => {
       return assertNever(price);
   }
 }
+
