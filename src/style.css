@@ -18,7 +18,11 @@
   --cat-sport: #1971c2;
   --cat-kultur: #2b8a3e;
 
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
   line-height: 1.4;
 }
 
@@ -253,7 +257,9 @@ body {
   font-weight: 700;
 }
 
-.event__day::first-letter { text-transform: uppercase;}
+.event__day::first-letter {
+  text-transform: uppercase;
+}
 
 .event__time {
   color: var(--muted);
@@ -289,6 +295,17 @@ body {
 
 .event__price {
   font-weight: 600;
+}
+
+.event__save {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  margin-top: 4px;
+  padding: 4px 10px;
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 
 /* data-sold-out="true" greys the event out. */

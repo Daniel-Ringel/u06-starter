@@ -27,6 +27,10 @@ function itemToElement(item: CalendarEvent, index: number): HTMLLIElement {
   price.className = "event__price";
   price.textContent = priceLabel(item.price);
 
+  const saveButton = document.createElement("button");
+  saveButton.className = "event__save";
+  saveButton.textContent = `Spara`
+
   const date = document.createElement("div");
   date.className = "event__date";
 
@@ -49,7 +53,7 @@ function itemToElement(item: CalendarEvent, index: number): HTMLLIElement {
   category.className = "event__category";
   category.textContent = item.category;
 
-  meta.append(category, price);
+  meta.append(category, price, saveButton);
   body.append(title, place);
   date.append(day, time);
   li.append(date, body, meta);
