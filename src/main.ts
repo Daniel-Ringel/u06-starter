@@ -108,6 +108,7 @@ async function load(): Promise<void> {
     const data = await fetchJson(url, latency); // utifrån: unknown
     const parsed = parseList(data); // gränsen: unknown in, appens typer ut
     state.items = parsed.items; // appen: härifrån litar vi på typerna
+    el.status.classList.remove("status--error");
     state.lastLoaded = new Date().toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
     localStorage.setItem("lastLoaded", JSON.stringify(state.lastLoaded));
     state.skipped = parsed.skipped;
@@ -119,6 +120,7 @@ async function load(): Promise<void> {
     const message = error instanceof Error ? error.message : String(error);
     setButtonState("error");
     el.status.textContent = `Kunde inte ladda data (${message}).`;
+    el.status.classList.add("status--error");
   }
 }
 
