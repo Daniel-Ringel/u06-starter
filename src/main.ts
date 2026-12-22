@@ -1,5 +1,5 @@
 import { fetchJson, urlFor } from "./api";
-import { parseList, readStored, isNumberArray } from "./parse";
+import { parseList, readStored, isNumberArray, isString } from "./parse";
 import { renderList } from "./render";
 import { hasClash } from "./week";
 import type { CalendarEvent } from "./types";
@@ -40,10 +40,11 @@ const el = {
 
 // state innehåller bara appens egna typer, aldrig unknown.
 // Exemplet vet väldigt lite. Vilka lägen kan din app vara i, och vad vet den i varje läge?
-const state: { items: CalendarEvent[]; skipped: number; savedIds: number[] } = {
+const state: { items: CalendarEvent[]; skipped: number; savedIds: number[]; lastLoaded: string } = {
   items: [],
   skipped: 0,
   savedIds: readStored("savedIds", isNumberArray, []),
+  lastLoaded: readStored("lastLoaded", isString, ""),
 };
 
 // ---------- 3. Actions – de enda funktionerna som ändrar något ----------
@@ -71,7 +72,8 @@ function render(): void {
 
   const skipped =
     state.skipped > 0 ? ` ${state.skipped} gick inte att använda.` : "";
-  el.status.textContent = `Visar ${state.items.length} rader.${skipped}`;
+  const loaded = state.lastLoaded ? ` Senast laddad ${state.lastLoaded}.` : "";
+  el.status.textContent = `Visar ${state.items.length} rader.${skipped}${loaded}`;
 }
 
 type ButtonState = "idle" | "loading" | "success" | "error";
@@ -106,6 +108,8 @@ async function load(): Promise<void> {
     const data = await fetchJson(url, latency); // utifrån: unknown
     const parsed = parseList(data); // gränsen: unknown in, appens typer ut
     state.items = parsed.items; // appen: härifrån litar vi på typerna
+    state.lastLoaded = new Date().toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+    localStorage.setItem("lastLoaded", JSON.stringify(state.lastLoaded));
     state.skipped = parsed.skipped;
 
     render();
