@@ -7,7 +7,7 @@ import type { CalendarEvent, PriceStatus } from "./types";
 
 // ---------- Exemplet ----------
 
-function itemToElement(item: CalendarEvent, index: number, isSaved: boolean): HTMLLIElement {
+function itemToElement(item: Readonly<CalendarEvent>, index: number, isSaved: boolean): HTMLLIElement {
   const li = document.createElement("li");
   li.className = "event";
   li.dataset.category = item.category;
