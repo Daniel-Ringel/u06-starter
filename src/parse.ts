@@ -72,3 +72,7 @@ function toPriceStatus(price: number, soldOut: boolean): PriceStatus {
   if (price === 0) return { kind: "free" };
   return { kind: "paid", amount: price };
 }
+
+export function isNumberArray(value: unknown): value is number[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "number"); 
+}
