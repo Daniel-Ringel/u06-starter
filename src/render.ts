@@ -30,6 +30,7 @@ function itemToElement(item: CalendarEvent, index: number): HTMLLIElement {
   const saveButton = document.createElement("button");
   saveButton.className = "event__save";
   saveButton.textContent = `Spara`
+  saveButton.dataset.id = String(item.id);
 
   const date = document.createElement("div");
   date.className = "event__date";
