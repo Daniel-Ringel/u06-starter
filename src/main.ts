@@ -30,6 +30,7 @@ const el = {
   loadLabel: find(".load-button__label"),
   status: find("#status"),
   list: find("#list"),
+  week: find("#week"),
 };
 
 // ---------- 2. state – allt appen vet just nu ----------
@@ -46,7 +47,11 @@ const state: { items: CalendarEvent[]; skipped: number, savedIds: number[] } = {
 
 // Ritar det som finns i state just nu.
 function render(): void {
-  renderList(el.list, state.items, state.savedIds);
+  const weekItems = state.items.filter((item) => state.savedIds.includes(item.id));
+  const otherItems = state.items.filter((item) => !state.savedIds.includes(item.id));
+
+  renderList(el.week, weekItems, state.savedIds);
+  renderList(el.list, otherItems, state.savedIds);
 
   const skipped = state.skipped > 0 ? ` ${state.skipped} gick inte att använda.` : "";
   el.status.textContent = `Visar ${state.items.length} rader.${skipped}`;
@@ -99,18 +104,24 @@ async function load(): Promise<void> {
 // ---------- 4. Wiring – lyssna på vad användaren vill, anropa en action ----------
 
 el.loadButton.addEventListener("click", () => void load());
-el.list.addEventListener("click", (event) => { 
+function handleSaveClick(event: MouseEvent): void {
   const target = event.target;
   if (!(target instanceof HTMLButtonElement)) return;
   const id = Number(target.dataset.id);
+
   if (state.savedIds.includes(id)) {
     state.savedIds = state.savedIds.filter((savedId) => savedId !== id);
     localStorage.setItem("savedIds", JSON.stringify(state.savedIds));
-    target.textContent = "Spara";
+    render();
     return;
   }
+
   state.savedIds.push(id);
-  target.textContent = "Sparad";
   localStorage.setItem("savedIds", JSON.stringify(state.savedIds));
-  console.log(state.savedIds);
-});
+  render();
+};
+
+
+
+el.list.addEventListener("click", handleSaveClick)
+el.week.addEventListener("click", handleSaveClick);
