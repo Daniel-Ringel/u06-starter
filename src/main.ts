@@ -103,7 +103,12 @@ el.list.addEventListener("click", (event) => {
   const target = event.target;
   if (!(target instanceof HTMLButtonElement)) return;
   const id = Number(target.dataset.id);
-  if (state.savedIds.includes(id)) return;
+  if (state.savedIds.includes(id)) {
+    state.savedIds = state.savedIds.filter((savedId) => savedId !== id);
+    localStorage.setItem("savedIds", JSON.stringify(state.savedIds));
+    console.log(state.savedIds);
+    return;
+  }
   state.savedIds.push(id);
   localStorage.setItem("savedIds", JSON.stringify(state.savedIds));
   console.log(state.savedIds);
