@@ -36,9 +36,10 @@ const el = {
 
 // state innehåller bara appens egna typer, aldrig unknown.
 // Exemplet vet väldigt lite. Vilka lägen kan din app vara i, och vad vet den i varje läge?
-const state: { items: CalendarEvent[]; skipped: number } = {
+const state: { items: CalendarEvent[]; skipped: number, savedIds: number[] } = {
   items: [],
   skipped: 0,
+  savedIds: [],
 };
 
 // ---------- 3. Actions – de enda funktionerna som ändrar något ----------
@@ -98,3 +99,9 @@ async function load(): Promise<void> {
 // ---------- 4. Wiring – lyssna på vad användaren vill, anropa en action ----------
 
 el.loadButton.addEventListener("click", () => void load());
+el.list.addEventListener("click", (event) => { 
+  const target = event.target;
+  if (!(target instanceof HTMLButtonElement)) return;
+  state.savedIds.push(Number(target.dataset.id));
+  console.log(state.savedIds);
+});
