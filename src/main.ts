@@ -1,6 +1,7 @@
 import { fetchJson, urlFor } from "./api";
 import { parseList, readStored, isNumberArray } from "./parse";
 import { renderList } from "./render";
+import { hasClash } from "./week";
 import type { CalendarEvent } from "./types";
 import "./style.css";
 
@@ -51,6 +52,15 @@ function render(): void {
   const weekItems = state.items
     .filter((item) => state.savedIds.includes(item.id))
     .sort((a, b) => a.start.localeCompare(b.start));
+  const clashMessages: string[] = [];
+  for (let i = 0; i < weekItems.length - 1; i++) {
+    const first = weekItems[i];
+    const next = weekItems[i + 1];
+    if (hasClash(first, next)) {
+      clashMessages.push(`${first.title} krockar med ${next.title}`);
+    }
+  }
+  console.log(clashMessages);
   const otherItems = state.items.filter(
     (item) => !state.savedIds.includes(item.id),
   );
