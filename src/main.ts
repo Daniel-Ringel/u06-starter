@@ -33,6 +33,7 @@ const el = {
   status: find("#status"),
   list: find("#list"),
   week: find("#week"),
+  clash: find("#clash"),
 };
 
 // ---------- 2. state – allt appen vet just nu ----------
@@ -60,7 +61,7 @@ function render(): void {
       clashMessages.push(`${first.title} krockar med ${next.title}`);
     }
   }
-  console.log(clashMessages);
+  el.clash.textContent = clashMessages.join(". ");
   const otherItems = state.items.filter(
     (item) => !state.savedIds.includes(item.id),
   );

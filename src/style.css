@@ -212,6 +212,12 @@ body {
   color: var(--muted);
 }
 
+/* ---------- Krockvarning ---------- */
+
+.clash {
+  color: var(--error)
+}
+
 /* ---------- The list of events ---------- */
 
 .events {
