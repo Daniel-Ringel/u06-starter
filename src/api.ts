@@ -8,12 +8,12 @@ export function urlFor(source: string | null, site: string): string {
       return `https://transport.integration.sl.se/v1/sites/${encodeURIComponent(site)}/departures`;
     case "trasig":
       // Samma evenemang, men några av dem är trasiga. Bra för att testa din kontroll.
-      return "/data/events-trasig.json";
+      return `${import.meta.env.BASE_URL}data/events-trasig.json`;
     case "broken":
       // En fil som inte finns. Bra för att testa felläget.
-      return "/data/finns-inte.json";
+      return `${import.meta.env.BASE_URL}data/finns-inte.json`;
     default:
-      return "/data/events.json";
+      return `${import.meta.env.BASE_URL}data/events.json`;
   }
 }
 
