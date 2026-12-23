@@ -98,12 +98,12 @@ Jag använder två utility types. I week.ts är TimeSlot en Pick av CalendarEven
 
 ## Reflektion
 
-TypeScript gav felet Expected 2 arguments, but got 3, när jag skickade de sparade id:n till renderList. Funktionen tog bara emot två saker, så jag lade till en tredje parameter för de sparade id:n.
+**TypeScript-bugg:** TypeScript gav felet Expected 2 arguments, but got 3, när jag skickade de sparade id:n till renderList. Funktionen tog bara emot två saker, så jag lade till en tredje parameter för de sparade id:n.
 
-Med ?source=trasig och DevTools såg jag ett kort som visade Invalid Date, eftersom starttiden inte var ett riktigt datum. Jag lade till en kontroll i parseItem som hoppar över sådana evenemang.
+**DevTools-bugg:** Med ?source=trasig och DevTools såg jag ett kort som visade Invalid Date, eftersom starttiden inte var ett riktigt datum. Jag lade till en kontroll i parseItem som hoppar över sådana evenemang.
 
-Nästa gång skulle jag göra fler små övningar på de nya TypeScript-delarna tidigare, innan jag bygger, så att jag förstår dem bättre när jag fastnar.
+**Nästa gång:** Nästa gång skulle jag göra fler små övningar på de nya TypeScript-delarna tidigare, innan jag bygger, så att jag förstår dem bättre när jag fastnar.
 
-Jag bestämde att ett evenemang utan sluttid aldrig räknas som en krock, eftersom man inte vet hur länge det håller på.
+**Eget beslut:** Jag bestämde att ett evenemang utan sluttid aldrig räknas som en krock, eftersom man inte vet hur länge det håller på.
 
-Jag fick hjälp av AI med typen för end, hur dagen visas på kortet, insidan av isNumberArray, krock-loopen i render och uppsättningen av GitHub Pages.
+**AI-hjälp:** Jag fick hjälp av AI med typen för end, hur dagen visas på kortet, insidan av isNumberArray, krock-loopen i render och uppsättningen av GitHub Pages.
