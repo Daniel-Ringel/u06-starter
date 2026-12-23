@@ -1,156 +1,109 @@
-# U06 – startrepo
+# Min vecka
 
-Startpunkten för den individuella uppgiften u06: en egen app i TypeScript utan ramverk.
+## Om appen
 
-**Uppgiften står i [docs/uppgift.md](docs/uppgift.md). Läs den först.**
+Min vecka är en app där användaren kan spara olika aktiviteter med tider. Appen säger till om olika aktiviteter krockar på grund av tiderna. Användaren kan också ta bort sparade aktiviteter.
 
-> Den här README:n beskriver startrepot. När du har kommit igång skriver du om den till din egen. Uppgiften säger vad den ska innehålla.
+[Min vecka live](https://daniel-ringel.github.io/u06-starter/)
 
-## Kom igång
+Kör lokalt:
 
-1. Tryck på **Use this template** här på GitHub och skapa ett eget repo. Du får en kopia med en egen och tom historik.
-2. Klona ditt repo och kör:
+    npm install
+    npm run dev
 
-   ```bash
-   npm install
-   npm run dev
-   ```
+Öppna sedan localhost:5173/u06-starter/
 
-3. Öppna adressen som skrivs ut och tryck på knappen. Du ser en lista med titlar.
+## Plan
 
-| Kommando | Vad det gör |
-|---|---|
-| `npm run dev` | Startar appen med Vite. |
-| `npm run check` | Kör typkontrollen (`tsc`) och ESLint. Ska gå igenom utan fel när du lämnar in. |
-| `npm run build` | Bygger appen till `dist/`. Det är den mappen du publicerar. |
+1. Först bytte jag ut ListItem mot min egen typ CalendarEvent och lade till kontroller för de nya fälten i parse.ts.
 
-## Vad du har fått
+2. Sedan gjorde jag priset till en union, PriceStatus, med paid, free och soldOut, och byggde den i parse.ts med toPriceStatus.
 
-Det här är Händer i veckan från workshopen i vecka 44, flyttad till Vite och TypeScript. Ordningen i `main.ts` är densamma: `el`, `state`, actions och wiring. Knappen har sina lägen och datan hämtas.
+3. Sedan byggde jag kortet. Jag lade till datum och tid, plats, kategori och pris. Knappen för att spara och ta bort kom senare, eftersom resten av kortet behövde vara klart först.
 
-Resten är borttaget, för det är din uppgift. Kvar finns ett enda litet exempel som går hela vägen från datan till sidan: appen hämtar evenemangen, tar med id och titel, och ritar titlarna som en lista.
+4. Efter det gjorde jag så att man kan spara. När man klickar på Spara läggs evenemangets id i en array med nummer, som sparas i localStorage. Klickar man igen tas det bort med filter. När sidan laddas om läses listan tillbaka från localStorage och kontrolleras först. Sparade evenemang visar Sparad på knappen.
 
-Exemplet är smalt med flit. Det visar vägen, och du bygger resten.
+5. Sedan fick de sparade evenemangen en egen lista, sorterad efter tid. Om två sparade aktiviteter överlappar, så att man inte hinner med båda, visar appen en röd varning om att de krockar.
 
-## Så hänger det ihop
+6. Jag lade också till VG-delarna, som Pick, Readonly och SavedEvent. Sedan testade jag med trasig data. Ett kort visade Invalid Date, eftersom starttiden inte var ett riktigt datum, så jag lade till en kontroll som hoppar över sådana evenemang.
 
-Typerna håller ihop appen. Datan går en väg, och den passerar gränsen en gång:
+7. Sist publicerade jag appen med GitHub Pages.
 
-```
-utifrån                    gränsen                    appen
-fetch, localStorage   →    parse.ts              →    main.ts och dina egna moduler
-unknown                    kontrollerar               litar på typerna i types.ts
-                           och översätter
-```
+Det som ändrades på vägen var att sparade evenemang först visades två gånger, både i den sparade listan och i listan under. Korten i den sparade listan gick inte att klicka av, så det blev förvirrande. Därför ändrade jag det så att ett sparat evenemang flyttas upp till sin egen lista i stället för att visas dubbelt.
 
-**Utifrån** vet ingen vad datan innehåller. Typen är `unknown`.
+## Typerna i min app
 
-**Gränsen** kontrollerar datan och bygger om den till appens egna typer.
+### Datans väg
 
-**Appen** innanför gränsen använder bara typerna i `types.ts`. Den kontrollerar ingenting en gång till.
+Datan hämtas med fetchJson i api.ts och kommer tillbaka som unknown. I parse.ts kollar parseList först att datan är ett objekt och inte null. Om listan events saknas kastas ett fel, och appen visar felmeddelandet. Sedan kontrolleras varje del i parseItem. Ett giltigt evenemang blir en CalendarEvent, och ett trasigt blir null och hoppas över. Här blir också price och soldOut ett enda fält, PriceStatus. Jag gjorde det till ett fält, eftersom två fält kan säga emot varandra, till exempel gratis och fullbokat samtidigt. Med PriceStatus kan det bara vara ett av dem. I main.ts läggs evenemangen i state.items som en array, och render delar upp dem i min vecka och resten. Sist gör render.ts ett kort av varje evenemang, och då får det också veta om det är sparat, som en SavedEvent.
 
-### Följ exemplet
+### De sju delarna
 
-Exemplet går genom fem filer. Läs dem i den här ordningen, och följ typen `ListItem` hela vägen:
+#### 1. Egna typer
 
-| Steg | Fil | Vad som händer |
-|---|---|---|
-| 1 | `src/api.ts` | Hämtar datan och lämnar tillbaka `unknown`. |
-| 2 | `src/parse.ts` | Gränsen. Kontrollerar datan och bygger en `ListItem` av varje rad som går att använda. |
-| 3 | `src/types.ts` | Här står `ListItem`: ett id och en titel. Här står också frågor att börja med. |
-| 4 | `src/main.ts` | `load()` gör hela vägen på tre rader och sparar resultatet i `state`. |
-| 5 | `src/render.ts` | Ritar listan av `ListItem`. Den kontrollerar ingenting, för gränsen har redan gjort det. |
+CalendarEvent är min egen typ för ett evenemang. Den har id, title, category, start, end, place och price. Jag valde type i stället för interface, eftersom jag också behövde unions som PriceStatus, och det går bara med type.
 
-Prova sedan att lägga till ett fält i `ListItem`, till exempel `place`, och kör `npm run check`. Kompilatorn pekar på gränsen, för där byggs raden. Rätta felet, och rita fältet i `render.ts`. Så arbetar du genom hela uppgiften.
+- [CalendarEvent](src/types.ts#L27)
 
-### Övriga filer
+#### 2. Discriminated union med switch och assertNever
 
-| Fil | Vad den är till för |
-|---|---|
-| `src/style.css` | Layout och färger från workshopen. |
-| `index.html` | Sidan. |
-| `public/data/` | Datan som följer med: evenemang och SL:s hållplatser. |
-| `tsconfig.json` | Inställningarna för TypeScript. `strict` är påslaget. |
-| `eslint.config.js` | ESLint för TypeScript. |
-| `docs/uppgift.md` | Uppgiften. |
+PriceStatus är en union med tre lägen: paid med ett belopp, free och soldOut. Den byggs i parse.ts med toPriceStatus, där fullbokat går först, eftersom ett fullbokat evenemang inte går att boka även om det är gratis. Sedan kommer gratis, annars betalt. I render.ts visar priceLabel rätt text för varje läge med en switch. Om ett läge saknas i switchen ger assertNever ett fel, så att jag inte glömmer något.
 
-Du får ändra, flytta och ta bort allt, även exemplet. Det som redan står i startrepot räknas inte när uppgiften bedöms, så typerna, kontrollerna och det generiska ska vara dina egna.
+- [PriceStatus](src/types.ts#L37)
+- [toPriceStatus](src/parse.ts#L71)
+- [priceLabel](src/render.ts#L92)
 
-## Datan
+#### 3. Type guard för unknown
 
-### Min vecka: evenemang
+isNumberArray är en type guard som kollar att värdet är en array med bara nummer. Jag använder den när savedIds läses från localStorage med readStored. När jag testade att skriva banana i localStorage kraschade inte appen, utan listan blev tom i stället.
 
-`/data/events.json` innehåller `{ "events": [...] }`. Ett evenemang ser ut så här:
+- [isNumberArray](src/parse.ts#L77)
+- [readStored](src/parse.ts#L85)
+- [savedIds](src/main.ts#L46)
 
-```json
-{
-  "id": 3,
-  "title": "Jazzkväll med husbandet",
-  "category": "Musik",
-  "start": "2027-01-11T20:00",
-  "end": "2027-01-11T22:30",
-  "place": "Fasching",
-  "price": 180,
-  "soldOut": false
-}
-```
+#### 4. import type
 
-| Fält | Bra att veta |
-|---|---|
-| `category` | En av `Musik`, `Mat`, `Sport` eller `Kultur`. |
-| `price` | Pris i kronor. `0` betyder gratis. |
-| `end` | `null` för evenemang utan sluttid. |
+I render.ts hämtar jag CalendarEvent, PriceStatus och SavedEvent med import type. Typerna finns bara när jag skriver koden, och försvinner när Vite gör om den till JavaScript. Med import type tas de bort helt, och verbatimModuleSyntax i tsconfig kräver det.
 
-### Hinner jag?: avgångar från SL
+- [import type i render.ts](src/render.ts#L6)
 
-SL svarar utan nyckel på den här adressen:
+#### 5. Intersection
 
-```
-https://transport.integration.sl.se/v1/sites/{id}/departures
-```
+SavedEvent är en CalendarEvent och { saved: boolean } ihopsatta med &. Kortet får en SavedEvent, så att det vet om evenemanget är sparat. Då visar knappen Spara eller Sparad.
 
-Svaret innehåller `departures` och `stop_deviations`. En avgång har bland annat `destination`, `scheduled`, `expected`, `state`, `display` och `line`, som i sin tur har `designation` och `transport_mode`.
+- [SavedEvent](src/types.ts#L48)
+- [itemToElement](src/render.ts#L10)
 
-Titta på svaret i Network-fliken i DevTools innan du skriver dina typer, och läs om [SL Transport hos Trafiklab](https://www.trafiklab.se/api/our-apis/sl/transport/). Ta bara med de fält du använder.
+#### 6. Egen generisk funktion
 
-`/data/sites.json` är en lista med alla hållplatser, så att användaren kan söka på namn:
+readStored är en generisk funktion som läser ett värde från localStorage och kollar det med en type guard. Om värdet är fel används ett reservvärde i stället. Jag använder den två gånger i main.ts. TypeScript räknar själv ut T, så för savedIds blir T en lista med nummer, och för lastLoaded blir T text.
 
-```json
-{ "id": 1002, "name": "Centralen" }
-```
+- [readStored](src/parse.ts#L85)
+- [savedIds och lastLoaded](src/main.ts#L46)
 
-## Testa olika lägen
+#### 7. Utility types
 
-Lägg till i adressfältet. Lägena kan kombineras, till exempel `?source=sl&latency=0`.
+Jag använder två utility types. I week.ts är TimeSlot en Pick av CalendarEvent, som bara tar start och end, eftersom det är allt hasClash behöver. I render.ts får kortet en Readonly SavedEvent, så att kortet bara kan läsa evenemanget och inte ändra det.
 
-| Adress | Vad händer |
-|---|---|
-| `/` | Laddar `events.json`, med 800 ms låtsad väntan. |
-| `?source=trasig` | Laddar evenemang där flera är trasiga. Exemplet hoppar över tre av nio och säger det. Vad gör din kontroll? |
-| `?source=sl` | Hämtar riktiga avgångar från SL, för hållplats 1002. Exemplets gräns säger nej, för den känner bara igen evenemang. Väljer du Hinner jag? är det ditt första steg. |
-| `?source=sl&site=9192` | Samma, men för en annan hållplats. Id:n finns i `sites.json`. |
-| `?source=broken` | Hämtar en fil som inte finns, så att du kan testa felläget. |
-| `?latency=3000` | Väntar 3 sekunder, så att du hinner se laddningsläget. |
+- [TimeSlot](src/week.ts#L3)
+- [itemToElement](src/render.ts#L10)
 
-## Färdig CSS
+### tsconfig.json
 
-`style.css` har redan utseendet för listan. Kortet passar lika bra för en avgång som för ett evenemang:
+- strict: TypeScript kollar extra noga. Utan den hade jag inte fått en varning när end kan vara null, och felet hade märkts först i webbläsaren.
+- noUnusedLocals: Varnar när en variabel aldrig används. Utan den hade gammal kod legat kvar utan att jag märkte det, som när hasClash inte användes än.
+- verbatimModuleSyntax: Kräver att typer hämtas med import type. Utan den hade jag kunnat blanda ihop typer och vanlig kod i mina imports.
 
-```html
-<li class="event" data-category="Musik" data-sold-out="false" style="--i: 0">
-  <div class="event__date">
-    <span class="event__day">Mån 11 jan</span>
-    <span class="event__time">20:00</span>
-  </div>
-  <div class="event__body">
-    <h2 class="event__title">Jazzkväll med husbandet</h2>
-    <p class="event__place">Fasching</p>
-  </div>
-  <div class="event__meta">
-    <span class="event__category">Musik</span>
-    <span class="event__price">180 kr</span>
-  </div>
-</li>
-```
+[tsconfig.json](tsconfig.json)
 
-Det finns också `.filters` för ett filterformulär och `.events__empty` för en tom lista.
+## Reflektion
+
+TypeScript gav felet Expected 2 arguments, but got 3, när jag skickade de sparade id:n till renderList. Funktionen tog bara emot två saker, så jag lade till en tredje parameter för de sparade id:n.
+
+Med ?source=trasig och DevTools såg jag ett kort som visade Invalid Date, eftersom starttiden inte var ett riktigt datum. Jag lade till en kontroll i parseItem som hoppar över sådana evenemang.
+
+Nästa gång skulle jag göra fler små övningar på de nya TypeScript-delarna tidigare, innan jag bygger, så att jag förstår dem bättre när jag fastnar.
+
+Jag bestämde att ett evenemang utan sluttid aldrig räknas som en krock, eftersom man inte vet hur länge det håller på.
+
+Jag fick hjälp av AI med typen för end, hur dagen visas på kortet, insidan av isNumberArray, krock-loopen i render och uppsättningen av GitHub Pages.
