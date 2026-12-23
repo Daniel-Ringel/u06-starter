@@ -102,7 +102,7 @@ Jag använder två utility types. I week.ts är TimeSlot en Pick av CalendarEven
 
 **DevTools-bugg:** Med ?source=trasig och DevTools såg jag ett kort som visade Invalid Date, eftersom starttiden inte var ett riktigt datum. Jag lade till en kontroll i parseItem som hoppar över sådana evenemang.
 
-**Nästa gång:** Nästa gång skulle jag göra fler små övningar på de nya TypeScript-delarna tidigare, innan jag bygger, så att jag förstår dem bättre när jag fastnar.
+**Nästa gång:** Jag skulle göra fler små övningar på de nya TypeScript-delarna tidigare, innan jag bygger, så att jag förstår dem bättre när jag fastnar.
 
 **Eget beslut:** Jag bestämde att ett evenemang utan sluttid aldrig räknas som en krock, eftersom man inte vet hur länge det håller på.
 
